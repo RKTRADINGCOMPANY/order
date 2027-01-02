@@ -109,6 +109,14 @@ r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript.replace(/[।.?]
 const best=alts.find(a=>{const j=norm(a);return keys.some((k,i)=>score(i,j.split(" "),j.replace(/ /g,""))>0)})||alts[0];
 $("find").value=best;$("micmsg").textContent='You said: "'+best+'"';company="All";$("co").value="All";limit=40;list()};
 r.start();$("micmsg").textContent="Listening… say the medicine name"}catch(x){fail()}};
+// Back button: close photo, then go Home, then clear filter; leave only on a second press
+let armed=false;const arm=()=>{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;if(!armed){history.pushState({g:1},"");armed=true}};
+addEventListener("click",arm,true);addEventListener("pointerup",arm,true);
+addEventListener("popstate",()=>{armed=false;
+if($("zoom").style.display=="grid"){$("zoom").style.display="none";arm()}
+else if(tab!="home"){go("home");arm()}
+else if(company!="All"||$("find").value){company="All";$("co").value="All";$("find").value="";limit=40;list();scrollTo(0,0);arm()}
+else{const m=document.createElement("div");m.textContent="Press back again to exit";m.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + var(--b));background:#222;color:#fff;padding:10px 18px;border-radius:24px;z-index:10;white-space:nowrap";document.body.appendChild(m);setTimeout(()=>{m.remove();arm()},2000)}});
 $("shop").textContent=SHOP.name;$("addr").textContent=SHOP.address;
 {const c=load("customer");if(c){$("nm").value=c[0];$("ph").value=c[1]}}
 if(location.hostname.endsWith("netlify.app"))document.body.style.setProperty("--b","58px");
